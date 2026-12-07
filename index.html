@@ -1,0 +1,683 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ContentSCALE: book a strategy call</title>
+<meta name="description" content="We build your content system first, then install a full-time Head of Content inside your business to run it. You spend about 60 minutes a week.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Crect width=%2216%22 height=%2216%22 rx=%223%22 fill=%22%23070707%22/%3E%3Ctext x=%228%22 y=%2211.6%22 font-size=%229%22 font-weight=%22800%22 font-family=%22Arial%22 text-anchor=%22middle%22 fill=%22%23F5C518%22%3ECS%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap">
+<style>
+  :root{
+    --ink:#070707; --paper:#F7F7F4; --yellow:#F5C518; --yellow-soft:#FFF4C2;
+    --card:#141414; --card-2:#1d1d1d; --line:#2a2a2a; --muted:#6b6b66; --muted-dark:#a3a39c;
+    --w:780px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{font-family:Inter,system-ui,sans-serif;background:var(--paper);color:var(--ink);line-height:1.45;-webkit-font-smoothing:antialiased}
+  img,video{display:block;max-width:100%}
+  .wrap{width:min(var(--w),calc(100% - 32px));margin:0 auto}
+
+  /* top bar */
+  .topbar{background:var(--yellow);text-align:center;padding:10px 16px;font-weight:700;font-size:15px}
+  .topbar b{font-weight:800}
+
+  /* hero */
+  .hero{padding:26px 0 8px;text-align:center}
+  .hero h1{font-size:clamp(28px,4.6vw,40px);font-weight:900;letter-spacing:-.02em;line-height:1.08}
+  .hero .sub{margin-top:10px;font-size:clamp(15px,2.2vw,18px);font-weight:500}
+  .hero .sub b{font-weight:800}
+  .hero .sub u{text-decoration-color:var(--yellow);text-decoration-thickness:4px;text-underline-offset:3px;font-weight:800;font-style:italic}
+
+  /* deck */
+  .deck{margin:22px auto 0;background:#fff;border-radius:14px;box-shadow:0 1px 0 rgba(0,0,0,.04),0 18px 40px -18px rgba(0,0,0,.25);overflow:hidden;position:relative}
+  .slides{position:relative;aspect-ratio:16/10;background:#fff}
+  .slide{position:absolute;inset:0;padding:clamp(18px,4vw,40px);display:flex;flex-direction:column;justify-content:center;opacity:0;pointer-events:none;transition:opacity .35s ease}
+  .slide.on{opacity:1;pointer-events:auto}
+  .slide.dark{background:var(--ink);color:#fff}
+  .slide.yel{background:var(--yellow)}
+  .s-kicker{font-size:clamp(11px,1.6vw,13px);font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin-bottom:10px}
+  .dark .s-kicker{color:var(--yellow)}
+  .s-title{font-size:clamp(20px,3.6vw,34px);font-weight:900;line-height:1.08;letter-spacing:-.02em}
+  .s-body{margin-top:12px;font-size:clamp(13px,1.9vw,16px);color:#3a3a36}
+  .dark .s-body{color:var(--muted-dark)}
+  .hl{background:linear-gradient(transparent 58%,var(--yellow) 58%);padding:0 .08em}
+  .dark .hl{background:none;color:var(--yellow)}
+  .cover{text-align:center;align-items:center;padding-bottom:clamp(62px,9vw,88px)}
+  .cover .pre{font-size:clamp(13px,2.2vw,20px);font-weight:600;letter-spacing:.04em;text-transform:uppercase}
+  .cover .big{font-size:clamp(23px,4.3vw,42px);font-weight:900;-webkit-text-stroke:.6px currentColor;text-transform:uppercase;line-height:1.05;margin:8px 0 4px;letter-spacing:-.01em}
+  .cover .big .y{color:#C99A00;text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:4px}
+  .cover .small{font-size:clamp(13px,2.1vw,20px);font-weight:900;text-transform:uppercase}
+  .cover .foot{margin-top:10px;font-weight:600;font-size:clamp(12px,1.9vw,17px);text-transform:uppercase;letter-spacing:.03em}
+  .s-grid{display:grid;gap:10px;margin-top:14px}
+  .g2{grid-template-columns:1fr 1fr}.g3{grid-template-columns:repeat(3,1fr)}
+  .s-card{border-radius:10px;padding:12px;background:var(--paper);font-size:clamp(11px,1.6vw,14px);font-weight:600}
+  .dark .s-card{background:var(--card-2);color:#fff}
+  .s-card .n{font-size:clamp(18px,3vw,28px);font-weight:900;color:var(--ink);line-height:1}
+  .dark .s-card .n{color:var(--yellow)}
+  .s-card small{display:block;font-weight:500;color:var(--muted);margin-top:4px}
+  .dark .s-card small{color:var(--muted-dark)}
+  .steps{counter-reset:s;list-style:none;margin-top:12px;display:grid;gap:7px}
+  .steps li{counter-increment:s;display:flex;gap:10px;align-items:flex-start;font-size:clamp(12px,1.8vw,15px)}
+  .steps li:before{content:counter(s);flex:0 0 auto;width:24px;height:24px;border-radius:50%;background:var(--yellow);color:var(--ink);font-weight:900;font-size:12px;display:grid;place-items:center}
+  .steps b{font-weight:800}
+  .ticks{list-style:none;margin-top:10px;display:grid;gap:6px;font-size:clamp(12px,1.8vw,15px)}
+  .ticks li:before{content:"✓";color:#1a8f3c;font-weight:900;margin-right:8px}
+  .ticks.x li:before{content:"✕";color:#c0392b}
+
+  /* Q&A slides (Wojo-style) */
+  .qa{justify-content:flex-start;text-align:left}
+  .qa h2{font-size:clamp(20px,3.8vw,35px);font-weight:900;-webkit-text-stroke:.5px currentColor;text-transform:uppercase;line-height:1.05;letter-spacing:-.01em}
+  .qa h2 u{text-decoration-color:var(--yellow);text-decoration-thickness:4px;text-underline-offset:4px}
+  .qa ul{margin:12px 0 0 1.15em;font-size:clamp(12.5px,1.85vw,16.5px);line-height:1.35}
+  .qa li{margin-bottom:5px}
+  .qa ul ul{margin:4px 0 2px 1.1em;list-style:circle}
+  .qa .lead{margin-top:12px;font-size:clamp(13px,2vw,17.5px);line-height:1.35}
+  .qa .total{margin-top:8px;font-size:clamp(12.5px,1.85vw,16px);font-weight:700;color:#9a6b00}
+  .qa .pics{flex:1 1 0;min-height:60px;display:flex;gap:10px;margin-top:12px;justify-content:center}
+  .qa .pics img{flex:1 1 0;min-width:0;min-height:0;object-fit:contain}
+  .qa .case{flex:1 1 0;min-height:0;display:flex;gap:16px;margin-top:10px;align-items:center}
+  .qa .case .who{flex:0 0 34%}
+  .qa .case .pics{margin-top:0;align-self:stretch}
+  .qa .name{font-size:clamp(16px,2.8vw,26px);font-weight:900;text-transform:uppercase;line-height:1.05}
+  .qa .stars{color:var(--yellow);font-size:clamp(13px,2vw,18px);letter-spacing:2px;margin:2px 0}
+  .qa .res{font-size:clamp(15px,2.4vw,22px);font-weight:800;line-height:1.1}
+  .qa .subres{font-size:clamp(12px,1.8vw,15px);font-weight:600;margin-top:3px}
+  .qa .fine{position:absolute;left:0;right:0;bottom:5px;text-align:center;font-size:9px;color:var(--muted)}
+  .qa:not(:has(.pics)) ul,.qa:not(:has(.pics)) .lead{font-size:clamp(13px,2.25vw,19.5px)}
+  .bars{gap:2px}
+
+  .deck-ui{display:flex;align-items:center;gap:12px;padding:10px 14px;background:linear-gradient(#2a2a2a,#111);color:#fff}
+  .deck-ui button{background:none;border:0;color:#fff;font-size:18px;cursor:pointer;width:30px;height:30px;border-radius:6px}
+  .deck-ui button:hover{background:rgba(255,255,255,.12)}
+  .deck-ui .count{font-size:13px;font-variant-numeric:tabular-nums;min-width:44px;text-align:center}
+  .bars{flex:1;display:flex;gap:4px}
+  .bars i{flex:1;height:3px;border-radius:2px;background:rgba(255,255,255,.25);cursor:pointer}
+  .bars i.on{background:var(--yellow)}
+  .tap{position:absolute;left:16px;bottom:50px;font-size:clamp(12px,1.9vw,17px);font-weight:900;font-style:italic;color:var(--ink);pointer-events:none;transition:opacity .3s;line-height:1}
+  .tap span{display:block;font-style:normal;font-size:clamp(20px,3.2vw,30px);letter-spacing:.12em;margin:3px 0 0 14px;animation:bob 1s ease-in-out infinite}
+  @keyframes bob{50%{transform:translateY(4px)}}
+
+  .under{text-align:center;margin:20px 0 14px}
+  .under h3{font-size:16px;font-weight:800;text-decoration:underline;text-underline-offset:3px}
+  .under p{font-size:clamp(14px,2vw,17px);margin-top:3px}
+
+  /* CTA */
+  .cta{display:block;width:100%;text-align:center;background:var(--yellow);color:var(--ink);border:0;border-radius:14px;padding:16px 20px 14px;cursor:pointer;
+       box-shadow:6px 6px 0 var(--ink);transition:transform .12s ease,box-shadow .12s ease;font-family:inherit;text-decoration:none}
+  .cta:hover{transform:translate(2px,2px);box-shadow:4px 4px 0 var(--ink)}
+  .cta:active{transform:translate(6px,6px);box-shadow:0 0 0 var(--ink)}
+  .cta strong{display:block;font-size:clamp(22px,4vw,34px);font-weight:900;letter-spacing:-.01em;line-height:1.05;text-transform:uppercase}
+  .cta span{display:block;font-size:14px;font-weight:600;margin-top:4px}
+  .cta-row{margin:26px auto}
+
+  /* proof bar */
+  .proofbar{background:var(--ink);color:#fff;text-align:center;padding:20px 16px;margin-top:34px}
+  .proofbar h2{font-size:clamp(26px,4.4vw,38px);font-weight:900;letter-spacing:-.01em}
+  .proofbar h2 em{font-style:normal;color:var(--yellow)}
+
+  /* dashboard style results */
+  .dash{background:#0d0d0d;border-radius:12px;padding:16px;color:#fff;margin-top:26px;border:1px solid var(--line)}
+  .dash-top{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--muted-dark);margin-bottom:12px}
+  .dash-top .pill{border:1px solid #3a3a2a;color:var(--yellow);border-radius:6px;padding:3px 8px;font-weight:700}
+  .tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+  .tile{background:var(--card-2);border-radius:8px;padding:12px;min-height:118px;display:flex;flex-direction:column}
+  .tile .lab{font-size:11px;color:var(--muted-dark);font-weight:600}
+  .tile .val{font-size:clamp(20px,3.2vw,28px);font-weight:900;color:#fff;margin-top:4px;line-height:1.05}
+  .tile .who{font-size:11px;color:var(--muted-dark);margin-top:auto;padding-top:6px}
+  .tile svg{margin-top:6px}
+  .tile.wide{grid-column:span 2}
+
+  /* chat tiles (masonry) */
+  .wall{columns:3 220px;column-gap:10px;margin-top:26px}
+  .msg{break-inside:avoid;background:#3a3a24;background:#2b2a1c;color:#f2f0e4;border-radius:6px;padding:12px;margin-bottom:10px;font-size:13.5px;border:1px solid #3b3a28}
+  .msg .hd{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+  .msg .av{width:28px;height:28px;border-radius:6px;background:var(--yellow);color:var(--ink);font-weight:900;font-size:12px;display:grid;place-items:center;flex:0 0 auto}
+  .msg .nm{font-weight:800;font-size:13.5px}
+  .msg .tg{color:var(--muted-dark);font-size:11px}
+  .msg .chan{color:#6fb7ff}
+  .msg b{color:#fff}
+  .msg .quote{border-left:3px solid #6b6a52;padding-left:9px;margin-top:8px}
+  .msg .reacts{display:flex;gap:6px;margin-top:8px}
+  .msg .reacts span{background:#3d3c2b;border-radius:10px;padding:1px 8px;font-size:12px}
+
+  /* story */
+  .story{background:var(--ink);color:#fff;border-radius:14px;padding:22px;margin-top:26px;border-left:5px solid var(--yellow)}
+  .story .k{font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--yellow)}
+  .story h3{font-size:clamp(20px,3.4vw,28px);font-weight:900;margin-top:6px;line-height:1.1}
+  .story blockquote{margin-top:12px;font-size:17px;color:#e8e8e2}
+  .story .row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+  .story .row div{background:var(--card-2);border-radius:8px;padding:10px;font-size:14px}
+  .story .row b{display:block;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted-dark);margin-bottom:3px}
+
+
+  /* screenshot proof */
+  .shots{margin-top:26px;display:grid;gap:12px}
+  .shots.wide{grid-template-columns:1fr}
+  .shots.cols{columns:3 220px;column-gap:12px;display:block}
+  .shot{margin:0;background:#fff;border-radius:8px;overflow:hidden;box-shadow:0 1px 0 rgba(0,0,0,.05),0 10px 24px -14px rgba(0,0,0,.35);break-inside:avoid;margin-bottom:12px}
+  .shots.wide .shot{margin-bottom:0}
+  .shot img{width:100%;height:auto}
+  .shots.wide .shot img{max-height:720px;object-fit:contain;background:#0d0d0d}
+
+  /* videos */
+  .vids{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:26px}
+  .vid{background:#000;border-top:6px solid #000;border-bottom:6px solid #000;position:relative;overflow:hidden}
+  .vid .blur{position:absolute;inset:-20px;background-size:cover;background-position:center;filter:blur(18px) brightness(.7)}
+  .vid video{position:relative;width:100%;aspect-ratio:16/10;object-fit:contain;background:transparent}
+  .vid .cap{position:relative;background:var(--ink);color:#fff;padding:8px 10px;font-size:13px}
+  .vid .cap b{color:var(--yellow)}
+
+  /* guarantee */
+  .guar{border:2px dashed var(--ink);border-radius:14px;padding:18px;margin-top:26px;background:#fff;display:flex;gap:14px;align-items:flex-start}
+  .guar .seal{flex:0 0 64px;height:64px;border-radius:50%;background:var(--yellow);display:grid;place-items:center;font-weight:900;font-size:13px;text-align:center;line-height:1.05;box-shadow:3px 3px 0 var(--ink)}
+  .guar h3{font-size:18px;font-weight:900}
+  .guar p{font-size:15px;margin-top:4px;color:#2c2c28}
+
+  /* footer */
+  footer{background:var(--ink);color:#8d8d86;text-align:center;padding:34px 16px 40px;margin-top:40px;font-size:12px}
+  .logo{display:inline-flex;align-items:center;gap:10px;color:#fff;font-weight:800;font-size:22px;margin-bottom:16px}
+  .logo .mk{width:38px;height:38px;border-radius:50%;background:var(--yellow);color:var(--ink);display:grid;place-items:center;font-size:14px;font-weight:900}
+  .logo .sc{color:var(--yellow)}
+  footer p{max-width:820px;margin:8px auto}
+  footer a{color:#cfcfc8}
+
+  /* modal */
+  .modal{position:fixed;inset:0;background:rgba(7,7,7,.72);display:none;align-items:center;justify-content:center;padding:16px;z-index:50}
+  .modal.open{display:flex}
+  .sheet{background:var(--paper);border-radius:16px;width:min(520px,100%);max-height:92vh;overflow:auto;padding:22px;position:relative;box-shadow:8px 8px 0 var(--yellow)}
+  .sheet h3{font-size:22px;font-weight:900;line-height:1.1}
+  .sheet .hint{font-size:14px;color:var(--muted);margin-top:4px}
+  .close{position:absolute;top:10px;right:12px;background:none;border:0;font-size:24px;cursor:pointer;line-height:1}
+  .q{margin-top:16px}
+  .q p{font-weight:800;font-size:15px;margin-bottom:8px}
+  .opt{display:block;width:100%;text-align:left;background:#fff;border:2px solid #e2e2dc;border-radius:10px;padding:11px 12px;margin-bottom:6px;font:inherit;font-size:14.5px;cursor:pointer}
+  .opt:hover{border-color:var(--ink)}
+  .opt.sel{border-color:var(--ink);background:var(--yellow-soft);font-weight:700}
+  .fields{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
+  .fields label{font-size:13px;font-weight:800;display:block}
+  .fields input{display:block;width:100%;margin-top:4px;background:#fff;border:2px solid #e2e2dc;border-radius:10px;padding:10px 12px;font:inherit;font-size:14.5px}
+  .fields input:focus{outline:none;border-color:var(--ink)}
+  .fields input.bad{border-color:#d33}
+  .go{margin-top:16px}
+  .go[aria-disabled=true]{opacity:.45;cursor:not-allowed;transform:none;box-shadow:6px 6px 0 var(--ink)}
+  .note{margin-top:12px;font-size:13.5px;background:#fff;border-left:4px solid var(--yellow);padding:10px 12px;border-radius:6px;display:none}
+  .ghl{margin-top:14px;min-height:640px}
+  .ghl iframe{display:block;width:100%;min-height:640px;border:0;border-radius:8px}
+
+  @media (max-width:640px){
+    .tiles{grid-template-columns:1fr 1fr}
+    .vids{grid-template-columns:1fr}
+    .g3{grid-template-columns:1fr 1fr}
+    .slides{aspect-ratio:4/5.6}
+    .qa .case{flex-direction:column;align-items:stretch}
+    .qa .case .who{flex:0 0 auto}
+    .qa .case .pics{flex:1 1 0}
+    .story .row{grid-template-columns:1fr}
+  }
+</style>
+</head>
+<body>
+
+<div class="topbar">📣 For founders doing <b>$100K+/month</b> whose content is the bottleneck</div>
+
+<header class="hero wrap">
+  <h1>We Build Your Content System First, Then Install a Full-Time Head of Content Inside Your Business to Run It</h1>
+  <p class="sub"><b>AND</b> if it isn't running within 60 days, we keep going at <u>no management fee</u></p>
+
+  <!-- DECK (replaces a VSL) -->
+  <div class="deck" id="deck" aria-roledescription="carousel" aria-label="How ContentSCALE works">
+    <div class="slides">
+
+      <section class="slide cover on">
+        <div class="pre">A complete, no-fluff, simple explanation of…</div>
+        <div class="big">How we build <span class="y">your content system</span>, then install <span class="y">a full-time Head of Content</span> <span style="white-space:nowrap">to run it</span></div>
+        <div class="small">(running in 60 days, or we keep going at no management fee)</div>
+        <div class="foot">Case studies, what we do, contract terms, and more 👉</div>
+      </section>
+
+      <section class="slide qa">
+        <h2>What I will answer:</h2>
+        <ul><li>Why should I TRUST you?</li><li>What kind of RESULTS have you got for others?</li><li>What do you ACTUALLY do?</li><li>What results can I EXPECT?</li><li>How LONG does it take?</li><li>How do I know this will actually WORK? What if it DOESN'T?</li><li>Who is this NOT for?</li><li>Can't I just figure this out MYSELF?</li></ul>
+        
+      </section>
+
+      <section class="slide qa">
+        <h2>What I will answer:</h2>
+        <ul><li>Who is the PERSON you place?</li><li>What happens if I BOOK A CALL with you?</li><li>How does the PRICING work?</li><li>How much TIME will this take me?</li><li>Can you work with my existing TEAM and content?</li><li>What GUARANTEES do you offer? What are your CONTRACT terms?</li><li>How will I MONITOR your work?</li><li>Do you CUSTOMIZE this for me?</li><li>What is your CREDIBILITY?</li></ul>
+        
+      </section>
+
+      <section class="slide qa">
+        <h2>Why should I <u>trust</u> you?</h2>
+        <ul><li>100+ brands served</li><li>Clients stay 12+ months on average</li><li>Every client sends 2–3 referrals, on average</li><li>100M+ targeted views generated</li><li>A team of 36</li><li>Founded by Daryna Pechenchis, who spent years at the world's largest agencies, then ran her own</li></ul>
+        <div class="pics"><img src="proof/carter-slack.jpg" alt="" loading="lazy"><img src="proof/armand.jpg" alt="" loading="lazy"></div>
+      </section>
+
+      <section class="slide qa">
+        <h2>What kind of <u>results</u> have you got for others?</h2>
+        <ul><li>$1.3M in client revenue from content in 11 months</li><li>$200k more cash collected a month</li><li>20 sales calls booked from one post</li><li>4.6M views from the ideal audience in 28 days</li><li>Some of which include… next slide →</li></ul>
+        <div class="pics"><img src="proof/ig-10-2m.jpg" alt="" loading="lazy"><img src="proof/fb-984k.jpg" alt="" loading="lazy"></div><div class="fine">Results shown are from actual clients. They are not typical and not guaranteed.</div>
+      </section>
+
+      <section class="slide qa">
+        <h2>What kind of <u>results</u> have you got for others?</h2>
+        <div class="case">
+          <div class="who"><div class="name">Tayo</div><div class="stars">★★★★★</div><div class="res">$1.3M in revenue</div><div class="subres">In 11 months</div></div>
+          <div class="pics"><img src="videos/tayo.jpg" alt="" loading="lazy"></div>
+        </div>
+        <div class="fine">Results shown are from actual clients. They are not typical and not guaranteed.</div>
+      </section>
+
+      <section class="slide qa">
+        <h2>What kind of <u>results</u> have you got for others?</h2>
+        <div class="case">
+          <div class="who"><div class="name">Founders Club</div><div class="stars">★★★★★</div><div class="res">4.6M views</div><div class="subres">In 28 days · up 156% on the previous period</div></div>
+          <div class="pics"><img src="proof/ig-4-6m.jpg" alt="" loading="lazy"><img src="proof/spivak-grid.jpg" alt="" loading="lazy"></div>
+        </div>
+        <div class="fine">Results shown are from actual clients. They are not typical and not guaranteed.</div>
+      </section>
+
+      <section class="slide qa">
+        <h2>What kind of <u>results</u> have you got for others?</h2>
+        <div class="case">
+          <div class="who"><div class="name">Alek · sales coach</div><div class="stars">★★★★★</div><div class="res">3M views</div><div class="subres">In the first month · +129%</div></div>
+          <div class="pics"><img src="proof/alek-grid.jpg" alt="" loading="lazy"></div>
+        </div>
+        <div class="fine">Results shown are from actual clients. They are not typical and not guaranteed.</div>
+      </section>
+
+      <section class="slide qa">
+        <h2>What kind of <u>results</u> have you got for others?</h2>
+        <div class="case">
+          <div class="who"><div class="name">Health &amp; food niche</div><div class="stars">★★★★★</div><div class="res">+$200k cash collected / month</div><div class="subres">Reels at 2.3M, 331K and 256K views</div></div>
+          <div class="pics"><img src="proof/food-grid.jpg" alt="" loading="lazy"></div>
+        </div>
+        <div class="fine">Results shown are from actual clients. They are not typical and not guaranteed.</div>
+      </section>
+
+      <section class="slide qa">
+        <h2>What kind of <u>results</u> have you got for others?</h2>
+        <div class="case">
+          <div class="who"><div class="name">Same ad spend</div><div class="stars">★★★★★</div><div class="res">+44% more followers</div><div class="subres">In one week. The client's team traced it directly to the new content.</div></div>
+          <div class="pics"><img src="proof/story-same-ad-spend.jpg" alt="" loading="lazy"></div>
+        </div>
+        <div class="fine">Results shown are from actual clients. They are not typical and not guaranteed.</div>
+      </section>
+
+      <section class="slide qa">
+        <h2>What do you <u>actually</u> do?</h2>
+        <p class="lead">1. We <b>custom build your content system</b>: strategy, workflows and performance tracking built around your <b>business, offer and funnel</b>. It starts with a two-hour deep dive.</p>
+        <div class="pics"><img src="proof/danielle-story.jpg" alt="" loading="lazy"><img src="proof/chelsea-whatsapp.jpg" alt="" loading="lazy"></div>
+      </section>
+
+      <section class="slide qa">
+        <h2>What do you <u>actually</u> do?</h2>
+        <p class="lead">2. We <b>hire, train and install a full-time Head of Content</b>, matched to your niche, who works <b>only on your business</b>.</p>
+        <div class="pics"><img src="proof/danny-katyas.jpg" alt="" loading="lazy"></div>
+      </section>
+
+      <section class="slide qa">
+        <h2>What do you <u>actually</u> do?</h2>
+        <p class="lead">3. Your Head of Content <b>runs your content calendar</b>: scripting, editing, design and publishing. Content reaches you <b>in advance</b> for review.</p>
+        <div class="pics"><img src="proof/tom-cox.jpg" alt="" loading="lazy"><img src="proof/phillip.jpg" alt="" loading="lazy"></div>
+      </section>
+
+      <section class="slide qa">
+        <h2>What do you <u>actually</u> do?</h2>
+        <p class="lead">4. Our <b>senior strategists and QA team</b> stand behind them with guidance, quality control and backup.</p>
+        <div class="pics"><img src="proof/chelsea-partner.jpg" alt="" loading="lazy"><img src="proof/zac-intro.jpg" alt="" loading="lazy"></div>
+      </section>
+
+      <section class="slide qa">
+        <h2>What do you <u>actually</u> do?</h2>
+        <p class="lead">5. We <b>review every month</b>: what's working, what isn't, the results, and a new plan.</p>
+        <div class="pics"><img src="proof/morgan-call-booked.jpg" alt="" loading="lazy"><img src="proof/laban-11m.jpg" alt="" loading="lazy"></div>
+      </section>
+
+      <section class="slide qa">
+        <h2>What results can I <u>expect</u>?</h2>
+        <ul><li>We focus on what matters: consistent production, audience growth, qualified leads, booked calls, and business impact.</li><li>Clients stay 12+ months on average, and send 2–3 referrals each.</li><li>The numbers in this deck are real client results. They are not a promise of yours.</li></ul>
+        <div class="fine">Results shown are from actual clients. They are not typical and not guaranteed.</div>
+      </section>
+
+      <section class="slide qa">
+        <h2>How <u>long</u> does it take?</h2>
+        <ul><li>Our goal: your first content live within 10 days.</li><li>We build your system and find your person at the same time:<ul><li>Two-hour deep dive into your business</li><li>Strategy and workflows built around your offer and funnel</li><li>Head of Content matched, onboarded and trained on your offer</li><li>They take over your content calendar</li><li>First monthly review</li></ul></li><li>If it isn't running within 60 days, we keep going at no management fee.</li></ul>
+        
+      </section>
+
+      <section class="slide qa">
+        <h2>How do I <u>know</u> this will actually work? What if it <u>doesn't</u>?</h2>
+        <ul><li>If you have an offer that already sells, this has something to build on.</li><li>This is NOT a template. Your system is custom-built around your business.</li><li>One person owns your content full-time, with our strategists and QA team behind them.</li><li>And if it doesn't: if the agreed workflow isn't installed, your Head of Content isn't onboarded and content isn't going out consistently within 60 days, we keep going at no management fee until it is.</li></ul>
+        
+      </section>
+
+      <section class="slide qa">
+        <h2>If you're "so good", who is this <u>not</u> for?</h2>
+        <ul><li>It's built for owners making $100K or more a month, with an offer that already sells, already investing in ads, salespeople or outbound, where content is the bottleneck.</li><li>It is not for you if:<ul><li>You can't give 60 minutes a week</li><li>You have no system and don't want one built</li><li>You'd rather learn to make the content yourself</li></ul></li></ul>
+        
+      </section>
+
+      <section class="slide qa">
+        <h2>Can't I just figure this out <u>myself</u>?</h2>
+        <p class="lead"><b>Yes. Here is what that usually looks like:</b></p><ul><li>An editor who can edit, but can't tell what is worth posting</li><li>Content hires who need spoon-feeding: briefs, notes, and your time</li><li>Freelancers who have you and 15 other clients</li><li>AI content that looks like AI, and no time to fix it</li><li>To place one person, we go through 1,000 applicants a month, tests, interviews and a six-week internship. About 1% make it.</li></ul><p class="total">Prefer to learn it yourself? The ContentSCALE community has 4 courses and 52 modules.</p>
+        
+      </section>
+
+      <section class="slide qa">
+        <h2>Who is the <u>person</u> you place?</h2>
+        <ul><li>The top 1% of Ukrainian marketing talent.<ul><li>1,000 applicants a month. We go through every one.</li><li>Tests and interviews with real assignments, including one on your content</li><li>A six-week internship before anyone is placed</li><li>Matched to your niche</li></ul></li><li>Not the right fit? We replace them for free. When one client's Head of Content relocated, we replaced them without missing a day of posting.</li></ul>
+        <div class="pics"><img src="proof/danny-katyas.jpg" alt="" loading="lazy"></div>
+      </section>
+
+      <section class="slide qa">
+        <h2>What happens if I <u>book a call</u> with you? <u>What</u> do we talk about?</h2>
+        <ul><li>We learn about your business and map out what your content department needs.</li><li>We assess your existing content operation and identify what you need to scale it.</li><li>We go through the numbers.</li></ul>
+        
+      </section>
+
+      <section class="slide qa">
+        <h2>How does the <u>pricing</u> work?</h2>
+        <ul><li>ONE-TIME FEE for the system build and placement.</li><li>FLAT MONTHLY FEE that covers your Head of Content and our team.</li><li>THREE-MONTH minimum, then month to month.</li><li>We go through the numbers on the strategy call.</li></ul>
+        
+      </section>
+
+      <section class="slide qa">
+        <h2>How much <u>time</u> will I have to commit?</h2>
+        <ul><li>About 60 minutes a week:<ul><li>You film: show up, shoot, and send us the footage</li><li>You approve content in advance</li></ul></li><li>Sometimes it's much lower. If you already have content, we build a repurposing workflow around it. It depends on the client.</li><li>One two-hour deep dive at the start.</li><li>Everything else is on us.</li></ul>
+        
+      </section>
+
+      <section class="slide qa">
+        <h2>Can you work with my existing <u>team</u> and <u>content</u>?</h2>
+        <ul><li>Yes. Your Head of Content works alongside whoever you already have: your videographer, your email specialist, your creative director.</li><li>Only want to use your existing content? We build a repurposing system that turns it into new posts.</li><li>Is this an agency or a staffing company? Neither. An agency splits its people across many clients. A staffing company hands you a person and leaves. We build your system, place one person who works only for you, and manage them.</li></ul>
+        
+      </section>
+
+      <section class="slide qa">
+        <h2>What <u>guarantees</u> do you offer? What are your <u>contract</u> terms?</h2>
+        <ul><li><b>The 60-day guarantee:</b> if the agreed workflow isn't installed, your Head of Content isn't onboarded and content isn't going out consistently within 60 days, we keep going at no management fee until it is.</li><li><b>The replacement guarantee:</b> if the person doesn't work out, we replace them for free.</li><li><b>Our contract terms are:</b><ul><li>A one-time fee for the system build and placement</li><li>A flat monthly fee for your Head of Content and our team</li><li>Three months minimum, then month to month</li><li>You give it about 60 minutes a week to film and approve</li></ul></li></ul>
+        
+      </section>
+
+      <section class="slide qa">
+        <h2>How will I <u>monitor</u> your work?</h2>
+        <ul><li>Content is sent to you in advance. You approve what goes out.</li><li>Every month we review what's working, what isn't, the results, and a new plan.</li><li>Our QA team oversees execution and quality.</li></ul>
+        <div class="pics"><img src="proof/phillip.jpg" alt="" loading="lazy"><img src="proof/tom-cox.jpg" alt="" loading="lazy"></div>
+      </section>
+
+      <section class="slide qa">
+        <h2>Do you <u>customize</u> this for me?</h2>
+        <ul><li>Yes. Your system is <b>custom-built</b> around your business, offer, audience and growth goals. Your Head of Content is matched to your niche and trained on your offer.</li></ul>
+        
+      </section>
+
+      <section class="slide qa">
+        <h2>What is your <u>credibility</u>?</h2>
+        <ul><li>Founder: Daryna Pechenchis. Years at the world's largest agencies, then her own.</li><li>Brands we've worked with: Ford, BMW, Toyota, Nissan, RE/MAX, Royal LePage, TJX Canada, Winners, HomeSense, Marshalls</li><li>Watch the client videos below: Tayo, Danielle Bradley, Waterllama, Anthony Henry, Carter Maxwell, Felipe Saer</li><li>Read the client messages below. Do as much due diligence as you want.</li></ul>
+        <div class="pics"><img src="videos/tayo.jpg" alt="" loading="lazy"><img src="videos/danielle.jpg" alt="" loading="lazy"><img src="videos/anthony.jpg" alt="" loading="lazy"><img src="videos/carter.jpg" alt="" loading="lazy"></div>
+      </section>
+
+    </div>
+    <div class="tap" id="tap">CLICK HERE TO VIEW<span>↓ ↓ ↓</span></div>
+    <div class="deck-ui">
+      <button type="button" id="prev" aria-label="Previous slide">‹</button>
+      <span class="count" id="count">1 / 29</span>
+      <button type="button" id="next" aria-label="Next slide">›</button>
+      <div class="bars" id="bars"></div>
+    </div>
+  </div>
+
+  <div class="under">
+    <h3>Done for you. Our goal: first content live within 10 days.</h3>
+    <p>Your content system, a full-time Head of Content to run it, and our team behind them. You spend about 60 minutes a week.</p>
+  </div>
+
+  <button class="cta" type="button" data-book><strong>Book a strategy call</strong><span>30-minute call. A few questions first.</span></button>
+</header>
+
+<div class="proofbar"><h2>🚨 SEE <em>PROOF</em> BELOW 👇</h2></div>
+
+<main class="wrap">
+
+  <!-- results dashboard -->
+  <div class="dash">
+    <div class="dash-top"><span>ContentSCALE · client results</span><span class="pill">Selected results</span></div>
+    <div class="tiles">
+      <div class="tile"><span class="lab">Revenue from content</span><span class="val">$1.3M</span>
+        <span class="who">Tayo · 11 months</span></div>
+      <div class="tile"><span class="lab">Cash collected / mo</span><span class="val">+$200k</span>
+        <span class="who">Health &amp; food niche</span></div>
+      <div class="tile"><span class="lab">Views, 28 days</span><span class="val">4.6M</span>
+        <span class="who">Founders Club · up 156%</span></div>
+      <div class="tile"><span class="lab">Views, first month</span><span class="val">3M</span>
+        <span class="who">Alek · sales coach, +129%</span></div>
+      <div class="tile"><span class="lab">Sales calls booked</span><span class="val">20</span><span class="who">from one post</span></div>
+      <div class="tile"><span class="lab">Followers, one week</span><span class="val">+44%</span><span class="who">traced by the client's team to the new content</span></div>
+      <div class="tile wide"><span class="lab">Across ContentSCALE</span><span class="val">100+ brands · 12+ months avg stay</span><span class="who">2–3 referrals from every client, on average · 100M+ targeted views generated</span></div>
+    </div>
+  </div>
+
+  <div class="cta-row"><button class="cta" type="button" data-book><strong>Book a strategy call</strong><span>30-minute call. A few questions first.</span></button></div>
+
+  <!-- client messages -->
+  <!-- analytics screenshots -->
+  <div class="shots wide">
+    <figure class="shot "><img src="proof/ig-10-2m.jpg" alt="Instagram content overview: 10.2M views, up 17.3%, 7.17M organic" loading="lazy"></figure>
+    <figure class="shot "><img src="proof/ig-4-6m.jpg" alt="Instagram insights: 4.6M views in 28 days, up 156%" loading="lazy"></figure>
+    <figure class="shot "><img src="proof/fb-984k.jpg" alt="Facebook content overview: 984K views, up 286%" loading="lazy"></figure>
+    <figure class="shot "><img src="proof/laban-11m.jpg" alt="Client analytics: 11M views in 28 days, up 330%" loading="lazy"></figure>
+  </div>
+
+  <div class="cta-row"><button class="cta" type="button" data-book><strong>Book a strategy call</strong><span>30-minute call. A few questions first.</span></button></div>
+
+  <!-- messages from clients -->
+  <div class="shots cols">
+    <figure class="shot "><img src="proof/chelsea-partner.jpg" alt="Client message: my business partner also wants to use your services, she has already been sold by me" loading="lazy"></figure>
+    <figure class="shot "><img src="proof/morgan-call-booked.jpg" alt="Slack: call booked directly from the sales carousel we posted" loading="lazy"></figure>
+    <figure class="shot "><img src="proof/story-same-ad-spend.jpg" alt="Client: 44% increase in followers, we attribute this to the new content" loading="lazy"></figure>
+    <figure class="shot "><img src="proof/tom-cox.jpg" alt="Client: Approved Approved Approved, excited to have you on my team" loading="lazy"></figure>
+    <figure class="shot "><img src="proof/carter-slack.jpg" alt="Client: the care that you have for your clients is top notch, I will send people your way" loading="lazy"></figure>
+    <figure class="shot "><img src="proof/chelsea-whatsapp.jpg" alt="Client: impressed and ready to scale" loading="lazy"></figure>
+    <figure class="shot "><img src="proof/danielle-story.jpg" alt="Client: faster than I thought, what an amazing process" loading="lazy"></figure>
+    <figure class="shot "><img src="proof/phillip.jpg" alt="Client: reviewed and approved everything so we can keep momentum going" loading="lazy"></figure>
+    <figure class="shot "><img src="proof/armand.jpg" alt="Client: I love all the content you have been creating, I am getting great feedback" loading="lazy"></figure>
+    <figure class="shot "><img src="proof/zac-intro.jpg" alt="Referral intro: he was interested in using you guys for his content agency" loading="lazy"></figure>
+    <figure class="shot "><img src="proof/danny-katyas.jpg" alt="Client: do you have any more Katyas?" loading="lazy"></figure>
+  </div>
+
+  <div class="cta-row"><button class="cta" type="button" data-book><strong>Book a strategy call</strong><span>30-minute call. A few questions first.</span></button></div>
+
+  <!-- content grids -->
+  <div class="shots wide">
+    <figure class="shot "><img src="proof/alek-4-in-a-row.jpg" alt="Client message: 4 reels in a row over 100K on Facebook" loading="lazy"></figure>
+    <figure class="shot "><img src="proof/alek-grid.jpg" alt="Sales coach reels: 829K, 481K, 430K, 244K views" loading="lazy"></figure>
+    <figure class="shot "><img src="proof/food-grid.jpg" alt="Food niche reels: 2.3M, 331K, 256K views" loading="lazy"></figure>
+    <figure class="shot "><img src="proof/spivak-grid.jpg" alt="Founder reels: 25 lessons as an 8-figure entrepreneur, I sold my company for $48M" loading="lazy"></figure>
+  </div>
+
+  <div class="cta-row"><button class="cta" type="button" data-book><strong>Book a strategy call</strong><span>30-minute call. A few questions first.</span></button></div>
+
+  <div class="vids">
+    <div class="vid"><div class="blur" style="background-image:url(videos/tayo.jpg)"></div><video controls preload="none" playsinline poster="videos/tayo.jpg" src="videos/tayo.mp4"></video><div class="cap"><b>Tayo</b> · $1.3M in 11 months</div></div>
+    <div class="vid"><div class="blur" style="background-image:url(videos/danielle.jpg)"></div><video controls preload="none" playsinline poster="videos/danielle.jpg" src="videos/danielle.mp4"></video><div class="cap"><b>Danielle Bradley</b> · high-ticket career coach</div></div>
+    <div class="vid"><div class="blur" style="background-image:url(videos/waterllama.jpg)"></div><video controls preload="none" playsinline poster="videos/waterllama.jpg" src="videos/waterllama.mp4"></video><div class="cap"><b>Waterllama</b> · 2 operators hired in 2 days</div></div>
+    <div class="vid"><div class="blur" style="background-image:url(videos/anthony.jpg)"></div><video controls preload="none" playsinline poster="videos/anthony.jpg" src="videos/anthony.mp4"></video><div class="cap"><b>Anthony Henry</b> · women's health &amp; fitness coach</div></div>
+  </div>
+
+  <div class="cta-row"><button class="cta" type="button" data-book><strong>Book a strategy call</strong><span>30-minute call. A few questions first.</span></button></div>
+
+  <div class="vids">
+    <div class="vid"><div class="blur" style="background-image:url(videos/carter.jpg)"></div><video controls preload="none" playsinline poster="videos/carter.jpg" src="videos/carter.mp4"></video><div class="cap"><b>Carter Maxwell</b> · 8 years in, finally consistent</div></div>
+    <div class="vid"><div class="blur" style="background-image:url(videos/felipe-cover.jpg)"></div><video controls preload="none" playsinline poster="videos/felipe-cover.jpg" src="videos/felipe.mp4"></video><div class="cap"><b>Felipe Saer</b> · stopped scaling as a one-man team</div></div>
+  </div>
+
+  <div class="guar">
+    <div class="seal">60-DAY<br>PROMISE</div>
+    <div>
+      <h3>The 60-day guarantee</h3>
+      <p>If the agreed workflow isn't installed, your partner isn't onboarded and content isn't going out consistently within 60 days, we keep going at no management fee until it is.</p>
+    </div>
+  </div>
+
+  <div class="cta-row"><button class="cta" type="button" data-book><strong>Book a strategy call</strong><span>30-minute call. A few questions first.</span></button></div>
+</main>
+
+<footer>
+  <div class="logo"><span class="mk">CS</span><span>Content<span class="sc">SCALE</span></span></div>
+  <p>ContentSCALE © 2026. All rights reserved.</p>
+  <p>This site is not a part of the Facebook or Instagram website or Meta Platforms, Inc., and is not endorsed by Meta in any way.</p>
+  <p><b style="color:#cfcfc8">Earnings disclaimer.</b> Results shown are from specific ContentSCALE clients and are not typical or guaranteed. Your results depend on your offer, market, effort and many other factors.</p>
+  <p><a href="https://www.instagram.com/daryna_pechenchis" target="_blank" rel="noopener">Instagram</a></p>
+</footer>
+
+<!-- booking modal -->
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="mtitle">
+  <div class="sheet">
+    <button class="close" type="button" id="mclose" aria-label="Close">×</button>
+    <h3 id="mtitle">Book your strategy call</h3>
+    <p class="hint">A few questions first. It helps us come to the call prepared.</p>
+
+    <div class="ghl">
+      <iframe
+        src="https://api.leadconnectorhq.com/widget/form/qqVJmXuTT7gQD6bC9uyZ"
+        style="width:100%;height:100%;border:none;border-radius:8px"
+        id="inline-qqVJmXuTT7gQD6bC9uyZ"
+        data-layout="{'id':'INLINE'}"
+        data-trigger-type="alwaysShow"
+        data-trigger-value=""
+        data-activation-type="alwaysActivated"
+        data-activation-value=""
+        data-deactivation-type="neverDeactivate"
+        data-deactivation-value=""
+        data-form-name="ContentSCALE: book a strategy call"
+        data-height="undefined"
+        data-layout-iframe-id="inline-qqVJmXuTT7gQD6bC9uyZ"
+        data-form-id="qqVJmXuTT7gQD6bC9uyZ"
+        data-cookie-consent="true"
+        data-cookie-consent-provider="auto"
+        title="ContentSCALE: book a strategy call"></iframe>
+    </div>
+
+    <div hidden>
+
+    <div class="fields">
+      <label>Name<input type="text" id="f-name" name="name" autocomplete="name" placeholder="Your name" required></label>
+      <label>Email<input type="email" id="f-email" name="email" autocomplete="email" placeholder="you@company.com" required></label>
+      <label>Phone<input type="tel" id="f-phone" name="phone" autocomplete="tel" placeholder="+1 …" required></label>
+      <label>Instagram<input type="text" id="f-ig" name="instagram" placeholder="@handle (optional)"></label>
+    </div>
+
+    <div class="q" data-q="revenue"><p>What's your monthly revenue?</p>
+      <button class="opt" type="button" data-v="lt30">Under $30K</button>
+      <button class="opt" type="button" data-v="30-100">$30K – $100K</button>
+      <button class="opt" type="button" data-v="100plus">$100K+</button>
+    </div>
+    <div class="q" data-q="system"><p>Do you have a content system today?</p>
+      <button class="opt" type="button" data-v="none">No system yet</button>
+      <button class="opt" type="button" data-v="folder">Sort of: I save videos in a folder and wing it</button>
+      <button class="opt" type="button" data-v="yes">Yes: it is written down, it runs, and I can show it</button>
+    </div>
+    <div class="q" data-q="time"><p>Can you give it 60 minutes a week?</p>
+      <button class="opt" type="button" data-v="yes">Yes</button>
+      <button class="opt" type="button" data-v="no">No</button>
+    </div>
+
+    <div class="note" id="note"></div>
+    <a class="cta go" id="go" href="#" target="_blank" rel="noopener" aria-disabled="true"><strong>Pick a time</strong><span>30-minute strategy call</span></a>
+    </div>
+  </div>
+</div>
+
+<script>
+
+  // deck
+  (function(){
+    const slides=[...document.querySelectorAll('.slide')], bars=document.getElementById('bars'),
+          count=document.getElementById('count'), tap=document.getElementById('tap');
+    let i=0;
+    slides.forEach((_,k)=>{const b=document.createElement('i');b.onclick=()=>go(k);bars.appendChild(b)});
+    function go(n){
+      i=(n+slides.length)%slides.length;
+      slides.forEach((s,k)=>s.classList.toggle('on',k===i));
+      [...bars.children].forEach((b,k)=>b.classList.toggle('on',k<=i));
+      count.textContent=(i+1)+' / '+slides.length;
+      if(i>0) tap.style.opacity=0;
+    }
+    document.getElementById('next').onclick=()=>go(i+1);
+    document.getElementById('prev').onclick=()=>go(i-1);
+    document.querySelector('.slides').addEventListener('click',e=>{
+      const r=e.currentTarget.getBoundingClientRect(); go(e.clientX-r.left<r.width/3?i-1:i+1);
+    });
+    let x0=null;
+    const area=document.querySelector('.slides');
+    area.addEventListener('touchstart',e=>x0=e.touches[0].clientX,{passive:true});
+    area.addEventListener('touchend',e=>{if(x0===null)return;const dx=e.changedTouches[0].clientX-x0;if(Math.abs(dx)>40)go(dx<0?i+1:i-1);x0=null});
+    document.addEventListener('keydown',e=>{
+      if(document.getElementById('modal').classList.contains('open'))return;
+      if(e.key==='ArrowRight')go(i+1); if(e.key==='ArrowLeft')go(i-1);
+    });
+    go(0);
+  })();
+
+  // booking modal (GHL form)
+  (function(){
+    const modal=document.getElementById('modal');
+    document.querySelectorAll('[data-book]').forEach(b=>b.onclick=()=>modal.classList.add('open'));
+    document.getElementById('mclose').onclick=()=>modal.classList.remove('open');
+    modal.addEventListener('click',e=>{if(e.target===modal)modal.classList.remove('open')});
+    document.addEventListener('keydown',e=>{if(e.key==='Escape')modal.classList.remove('open')});
+  })();
+</script>
+<script src="https://link.msgsndr.com/js/form_embed.js"></script>
+<script>
+  /* old Calendly questions, no longer used
+  (function(){
+    const modal=document.getElementById('modal'), goBtn=document.getElementById('go'), note=document.getElementById('note');
+    const ans={};
+    const F={name:document.getElementById('f-name'),email:document.getElementById('f-email'),phone:document.getElementById('f-phone'),ig:document.getElementById('f-ig')};
+    Object.values(F).forEach(i=>i.addEventListener('input',update));
+    function fieldsOk(){
+      const okName=F.name.value.trim().length>1, okEmail=/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(F.email.value.trim()), okPhone=F.phone.value.replace(/\D/g,'').length>=7;
+      F.name.classList.toggle('bad',F.name.value&&!okName); F.email.classList.toggle('bad',F.email.value&&!okEmail); F.phone.classList.toggle('bad',F.phone.value&&!okPhone);
+      return okName&&okEmail&&okPhone;
+    }
+    function bookingLink(){
+      if(!BOOKING_URL) return '#';
+      const u=new URL(BOOKING_URL);
+      u.searchParams.set('name',F.name.value.trim()); u.searchParams.set('email',F.email.value.trim());
+      u.searchParams.set('a1',F.phone.value.trim()); if(F.ig.value.trim()) u.searchParams.set('a2',F.ig.value.trim());
+      return u.toString();
+    }
+    document.querySelectorAll('[data-book]').forEach(b=>b.onclick=()=>{modal.classList.add('open')});
+    document.getElementById('mclose').onclick=()=>modal.classList.remove('open');
+    modal.addEventListener('click',e=>{if(e.target===modal)modal.classList.remove('open')});
+    document.addEventListener('keydown',e=>{if(e.key==='Escape')modal.classList.remove('open')});
+    document.querySelectorAll('.q').forEach(q=>{
+      q.querySelectorAll('.opt').forEach(o=>o.onclick=()=>{
+        q.querySelectorAll('.opt').forEach(x=>x.classList.remove('sel'));
+        o.classList.add('sel'); ans[q.dataset.q]=o.dataset.v; update();
+      });
+    });
+    function update(){
+      const done=fieldsOk() && ['revenue','system','time'].every(k=>ans[k]);
+      let msg='';
+      if(ans.revenue==='lt30') msg='We work best with businesses at $100K+/month. Under $30K, our <a href="https://www.skool.com/contentscale/about" target="_blank" rel="noopener">ContentSCALE community</a> is the better start.';
+      else if(ans.time==='no') msg='The system needs about 60 minutes a week from you to film and approve. Without that, it won\'t run.';
+      note.innerHTML=msg; note.style.display=msg?'block':'none';
+      const off=!done || ans.revenue==='lt30'; goBtn.setAttribute('aria-disabled',off); goBtn.href=off?'#':bookingLink();
+    }
+    goBtn.onclick=e=>{
+      if(goBtn.getAttribute('aria-disabled')==='true'){e.preventDefault();if(!fieldsOk()){note.innerHTML='Fill in your name, email and phone first.';note.style.display='block';}return;}
+      goBtn.href=bookingLink();
+      if(!BOOKING_URL){e.preventDefault();note.innerHTML='Calendar link not connected yet. Add it in <code>BOOKING_URL</code> at the bottom of the page.';note.style.display='block';}
+    };
+  })();
+  */
+</script>
+</body>
+</html>
